@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinemuse — Create Account</title>
+  <link rel="icon" type="image/png" href="./assets/logo-128.png">
+  <style>
+    @font-face {
+      font-family: "Outfit";
+      src: url("./assets/outfit.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #0f0518;
+      --surface: #1a0b2e;
+      --accent: #d946ef;
+      --accent-hover: #c026d3;
+      --border: rgba(217, 70, 239, 0.2);
+      --input-bg: rgba(15, 5, 24, 0.55);
+      --text-white: #ffffff;
+      --text-secondary: #e5e7eb;
+      --text-muted: #9ca3af;
+      --success: #22c55e;
+      --error: #ff5252;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text-white);
+      font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 70, 239, 0.12), transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 0 24px rgba(217, 70, 239, 0.1);
+    }
+
+    .lang-toggle {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: rgba(15, 5, 24, 0.6);
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-white);
+    }
+
+    .lang-btn.active {
+      background: rgba(217, 70, 239, 0.25);
+      color: var(--text-white);
+    }
+
+    .brand {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 8px;
+      margin-bottom: 24px;
+      min-height: 44px;
+    }
+
+    .brand img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-fallback {
+      display: none;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--text-white);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-white);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-white);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input.has-toggle {
+      padding-right: 46px;
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.16);
+    }
+
+    input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--text-white);
+      background-color: rgba(217, 70, 239, 0.1);
+    }
+
+    .eye-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .field-error {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--error);
+      min-height: 0;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .banner.error {
+      background: rgba(255, 82, 82, 0.12);
+      border: 1px solid rgba(255, 82, 82, 0.45);
+      color: #ffd4d4;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(217, 70, 239, 0.28);
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .submit-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .success-panel.visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .success-email {
+      display: inline-block;
+      margin: 14px 0 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(15, 5, 24, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    @media (max-width: 440px) {
+      .card {
+        padding: 28px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="it">IT</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <div class="brand">
+      <img src="./assets/wordmark-logo.png" alt="Cinemuse"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <span class="brand-fallback">CINEMUSE</span>
+    </div>
+
+    <section id="formView">
+      <h1 id="titleText">Create account</h1>
+      <p class="subtitle" id="subtitleText">Enter your details to register for Cinemuse.</p>
+
+      <div id="formBanner" class="banner error" role="alert" aria-live="polite"></div>
+
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="emailInput" id="emailLabel">Email</label>
+          <div class="input-wrap">
+            <input id="emailInput" type="email" autocomplete="email" inputmode="email" placeholder="hello@example.com" required>
+          </div>
+          <div id="emailError" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="usernameInput" id="usernameLabel">Display name (optional)</label>
+          <div class="input-wrap">
+            <input id="usernameInput" type="text" autocomplete="username" maxlength="40" placeholder="Can also be set later in Settings">
+          </div>
+          <div id="usernameError" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="passwordInput" id="passwordLabel">Password</label>
+          <div class="input-wrap">
+            <input id="passwordInput" class="has-toggle" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+            <button type="button" class="eye-btn" data-toggle="passwordInput" aria-label="Show password"></button>
+          </div>
+          <div id="passwordError" class="field-error"></div>
+        </div>
+
+        <div class="field">
+          <label for="confirmInput" id="confirmLabel">Confirm password</label>
+          <div class="input-wrap">
+            <input id="confirmInput" class="has-toggle" type="password" autocomplete="new-password" placeholder="Repeat password" required>
+            <button type="button" class="eye-btn" data-toggle="confirmInput" aria-label="Show password"></button>
+          </div>
+          <div id="confirmError" class="field-error"></div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="submitText">Create account</span>
+        </button>
+      </form>
+    </section>
+
+    <section id="successView" class="success-panel" aria-live="polite">
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h1 id="successTitle">Account created</h1>
+      <p class="subtitle" id="successBody" style="margin-bottom: 10px;"></p>
+      <div id="successEmail" class="success-email"></div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "__SUPABASE_URL__";
+    const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
+
+    const COPY = {
+      en: {
+        pageTitle: "Cinemuse — Create Account",
+        title: "Create account",
+        subtitle: "Enter your details to register for Cinemuse.",
+        emailLabel: "Email",
+        emailPlaceholder: "hello@example.com",
+        usernameLabel: "Display name (optional)",
+        usernamePlaceholder: "Can also be set later in Settings",
+        passwordLabel: "Password",
+        passwordPlaceholder: "At least 6 characters",
+        confirmLabel: "Confirm password",
+        confirmPlaceholder: "Repeat password",
+        submit: "Create account",
+        submitting: "Creating account…",
+        showPassword: "Show password",
+        hidePassword: "Hide password",
+        invalidEmail: "Please enter a valid email address.",
+        passwordTooShort: "Password must be at least 6 characters.",
+        passwordMismatch: "Passwords do not match.",
+        notConfigured: "This registration page is not configured yet. Deploy it via GitHub Actions with the ENV_FILE secret.",
+        closed: "Registrations are currently closed. Ask the owner to enable sign-ups and try again.",
+        alreadyExists: "An account with this email already exists.",
+        weakPassword: "Password is too weak. Use at least 6 characters.",
+        rateLimited: "Too many attempts. Please wait a minute and try again.",
+        dbUserError: "Could not create the account. If you entered a display name, it may already be taken — try another one or leave it blank.",
+        networkError: "Connection error. Check your internet connection and try again.",
+        genericError: "Could not create the account. Please try again.",
+        successTitle: "Account created!",
+        successReady: "Your account is ready. Open Cinemuse and sign in with your email and password.",
+        successConfirmEmail: "Check your email inbox to confirm your address, then open Cinemuse and sign in."
+      },
+      it: {
+        pageTitle: "Cinemuse — Crea account",
+        title: "Crea account",
+        subtitle: "Inserisci i tuoi dati per registrarti a Cinemuse.",
+        emailLabel: "Email",
+        emailPlaceholder: "ciao@esempio.com",
+        usernameLabel: "Nome visualizzato (facoltativo)",
+        usernamePlaceholder: "Puoi impostarlo anche dopo nelle Impostazioni",
+        passwordLabel: "Password",
+        passwordPlaceholder: "Almeno 6 caratteri",
+        confirmLabel: "Conferma password",
+        confirmPlaceholder: "Ripeti la password",
+        submit: "Crea account",
+        submitting: "Creazione account…",
+        showPassword: "Mostra password",
+        hidePassword: "Nascondi password",
+        invalidEmail: "Inserisci un indirizzo email valido.",
+        passwordTooShort: "La password deve avere almeno 6 caratteri.",
+        passwordMismatch: "Le password non corrispondono.",
+        notConfigured: "Questa pagina di registrazione non è ancora configurata. Pubblicala tramite GitHub Actions con il secret ENV_FILE.",
+        closed: "Le registrazioni sono al momento chiuse. Chiedi al proprietario di abilitarle e riprova.",
+        alreadyExists: "Esiste già un account con questa email.",
+        weakPassword: "La password è troppo debole. Usa almeno 6 caratteri.",
+        rateLimited: "Troppi tentativi. Attendi un minuto e riprova.",
+        dbUserError: "Impossibile creare l'account. Se hai inserito un nome visualizzato, potrebbe essere già in uso — provane un altro o lascialo vuoto.",
+        networkError: "Errore di connessione. Controlla la rete e riprova.",
+        genericError: "Impossibile creare l'account. Riprova.",
+        successTitle: "Account creato!",
+        successReady: "Il tuo account è pronto. Apri Cinemuse e accedi con la tua email e password.",
+        successConfirmEmail: "Controlla la tua casella email per confermare l'indirizzo, poi apri Cinemuse e accedi."
+      }
+    };
+
+    const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+    const initialLang = (navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en";
+    let currentLang = initialLang;
+    let isSubmitting = false;
+    let lastBannerKey = null;
+    let lastBannerExtra = "";
+    let lastSuccessKey = "successReady";
+    const fieldErrorKeys = { email: null, password: null, confirm: null };
+
+    const $ = (id) => document.getElementById(id);
+    const formView = $("formView");
+    const successView = $("successView");
+    const signupForm = $("signupForm");
+    const formBanner = $("formBanner");
+    const emailInput = $("emailInput");
+    const usernameInput = $("usernameInput");
+    const passwordInput = $("passwordInput");
+    const confirmInput = $("confirmInput");
+    const submitBtn = $("submitBtn");
+
+    function t(key) {
+      return COPY[currentLang][key] || COPY.en[key] || key;
+    }
+
+    function updateEyeIcons() {
+      document.querySelectorAll(".eye-btn").forEach((btn) => {
+        const target = $(btn.dataset.toggle);
+        const visible = target.type === "text";
+        btn.innerHTML = visible ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+        btn.setAttribute("aria-label", visible ? t("hidePassword") : t("showPassword"));
+      });
+    }
+
+    function renderErrors() {
+      const map = {
+        email: $("emailError"),
+        password: $("passwordError"),
+        confirm: $("confirmError"),
+      };
+      for (const [field, el] of Object.entries(map)) {
+        const key = fieldErrorKeys[field];
+        if (key) {
+          el.textContent = t(key);
+          el.classList.add("visible");
+        } else {
+          el.textContent = "";
+          el.classList.remove("visible");
+        }
+      }
+      if (lastBannerKey) {
+        formBanner.textContent = lastBannerExtra ? `${t(lastBannerKey)} (${lastBannerExtra})` : t(lastBannerKey);
+        formBanner.classList.add("visible");
+      } else {
+        formBanner.textContent = "";
+        formBanner.classList.remove("visible");
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === "it" ? "it" : "en";
+      document.documentElement.lang = currentLang;
+      document.title = t("pageTitle");
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      $("titleText").textContent = t("title");
+      $("subtitleText").textContent = t("subtitle");
+      $("emailLabel").textContent = t("emailLabel");
+      emailInput.placeholder = t("emailPlaceholder");
+      $("usernameLabel").textContent = t("usernameLabel");
+      usernameInput.placeholder = t("usernamePlaceholder");
+      $("passwordLabel").textContent = t("passwordLabel");
+      passwordInput.placeholder = t("passwordPlaceholder");
+      $("confirmLabel").textContent = t("confirmLabel");
+      confirmInput.placeholder = t("confirmPlaceholder");
+      $("submitText").textContent = isSubmitting ? t("submitting") : t("submit");
+      $("successTitle").textContent = t("successTitle");
+      $("successBody").textContent = t(lastSuccessKey);
+
+      updateEyeIcons();
+      renderErrors();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.querySelectorAll(".eye-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = $(btn.dataset.toggle);
+        input.type = input.type === "password" ? "text" : "password";
+        updateEyeIcons();
+      });
+    });
+
+    function clearMessages() {
+      fieldErrorKeys.email = null;
+      fieldErrorKeys.password = null;
+      fieldErrorKeys.confirm = null;
+      lastBannerKey = null;
+      lastBannerExtra = "";
+      renderErrors();
+    }
+
+    function isValidEmail(email) {
+      const at = email.indexOf("@");
+      const dot = email.lastIndexOf(".");
+      return at > 0 && dot > at + 1 && dot < email.length - 1 && !/\s/.test(email);
+    }
+
+    function isConfigured() {
+      return Boolean(
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.startsWith("__") &&
+        !SUPABASE_ANON_KEY.startsWith("__")
+      );
+    }
+
+    function mapSignupError(status, body) {
+      const rawCode = String(body?.error_code || body?.code || "").toLowerCase();
+      const rawMsg = String(body?.msg || body?.message || body?.error_description || "").toLowerCase();
+      const combined = `${rawCode} ${rawMsg}`;
+
+      if (combined.includes("signup_disabled") || combined.includes("signups not allowed")) {
+        return { key: "closed", extra: "" };
+      }
+      if (combined.includes("user_already_exists") || combined.includes("already registered") || combined.includes("already exists")) {
+        return { key: "alreadyExists", extra: "" };
+      }
+      if (combined.includes("email_address_invalid") || combined.includes("invalid email") || combined.includes("unable to validate email")) {
+        return { key: "invalidEmail", extra: "" };
+      }
+      if (combined.includes("weak_password") || combined.includes("password")) {
+        return { key: "weakPassword", extra: "" };
+      }
+      if (status === 429 || combined.includes("over_request_rate_limit") || combined.includes("rate limit")) {
+        return { key: "rateLimited", extra: "" };
+      }
+      if (combined.includes("database error saving new user") || combined.includes("unexpected_failure")) {
+        return { key: "dbUserError", extra: "" };
+      }
+
+      const safeDetail = String(body?.msg || body?.message || body?.error_description || "").trim();
+      return { key: "genericError", extra: safeDetail.slice(0, 120) };
+    }
+
+    function setLoading(loading) {
+      isSubmitting = loading;
+      submitBtn.disabled = loading;
+      submitBtn.classList.toggle("loading", loading);
+      emailInput.disabled = loading;
+      usernameInput.disabled = loading;
+      passwordInput.disabled = loading;
+      confirmInput.disabled = loading;
+      $("submitText").textContent = loading ? t("submitting") : t("submit");
+    }
+
+    signupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (isSubmitting) return;
+
+      clearMessages();
+
+      if (!isConfigured()) {
+        lastBannerKey = "notConfigured";
+        renderErrors();
+        return;
+      }
+
+      const email = emailInput.value.trim();
+      const displayName = usernameInput.value.trim();
+      // Passwords are not trimmed: spaces can be part of a password.
+      const password = passwordInput.value;
+      const confirm = confirmInput.value;
+
+      let valid = true;
+      if (!isValidEmail(email)) {
+        fieldErrorKeys.email = "invalidEmail";
+        valid = false;
+      }
+      if (password.length < 6) {
+        fieldErrorKeys.password = "passwordTooShort";
+        valid = false;
+      }
+      if (confirm !== password) {
+        fieldErrorKeys.confirm = "passwordMismatch";
+        valid = false;
+      }
+
+      if (!valid) {
+        renderErrors();
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const payload = {
+          email,
+          password,
+          data: displayName ? { username: displayName } : {},
+        };
+
+        const baseUrl = SUPABASE_URL.replace(/\/+$/, "");
+        const res = await fetch(`${baseUrl}/auth/v1/signup`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        let body = null;
+        try {
+          body = await res.json();
+        } catch (_) {
+          body = null;
+        }
+
+        if (!res.ok) {
+          const mapped = mapSignupError(res.status, body);
+          lastBannerKey = mapped.key;
+          lastBannerExtra = mapped.extra;
+          renderErrors();
+          return;
+        }
+
+        // Supabase returns an empty identities array instead of an error when
+        // email enumeration protection obfuscates an existing account.
+        const identities = body?.identities ?? body?.user?.identities;
+        if (Array.isArray(identities) && identities.length === 0) {
+          lastBannerKey = "alreadyExists";
+          renderErrors();
+          return;
+        }
+
+        const autoConfirmed = Boolean(body?.access_token);
+        lastSuccessKey = autoConfirmed ? "successReady" : "successConfirmEmail";
+        $("successEmail").textContent = email;
+        $("successBody").textContent = t(lastSuccessKey);
+        formView.style.display = "none";
+        successView.classList.add("visible");
+      } catch (_) {
+        lastBannerKey = "networkError";
+        renderErrors();
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    applyLanguage(initialLang);
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+name: Deploy Registration Page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build site with Supabase config
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import shutil
+          import sys
+
+          raw = os.environ.get("ENV_FILE", "")
+          if not raw.strip():
+              sys.exit("Missing ENV_FILE secret in repository Actions secrets.")
+
+          values = {}
+          for line in raw.replace("\r\n", "\n").split("\n"):
+              line = line.strip()
+              if not line or line.startswith("#") or "=" not in line:
+                  continue
+              key, val = line.split("=", 1)
+              key = key.strip()
+              val = val.strip()
+              if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+                  val = val[1:-1]
+              values[key] = val
+
+          supabase_url = values.get("SUPABASE_URL", "").strip().rstrip("/")
+          supabase_key = values.get("SUPABASE_ANON_KEY", "").strip()
+          if not supabase_url or not supabase_key:
+              sys.exit("ENV_FILE must define both SUPABASE_URL and SUPABASE_ANON_KEY.")
+
+          site = pathlib.Path("_site")
+          if site.exists():
+              shutil.rmtree(site)
+          site.mkdir(parents=True)
+
+          shutil.copytree("assets", site / "assets")
+          (site / ".nojekyll").write_text("", encoding="utf-8")
+
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          if "__SUPABASE_URL__" not in html or "__SUPABASE_ANON_KEY__" not in html:
+              sys.exit("index.html is missing expected config placeholders.")
+
+          html = html.replace("__SUPABASE_URL__", supabase_url)
+          html = html.replace("__SUPABASE_ANON_KEY__", supabase_key)
+          (site / "index.html").write_text(html, encoding="utf-8")
+          print("Built _site successfully.")
+          PY
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
