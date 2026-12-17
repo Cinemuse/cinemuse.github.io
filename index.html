@@ -389,6 +389,140 @@
       word-break: break-all;
     }
 
+    .downloads {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .downloads-title {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .download-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .download-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 5, 24, 0.55);
+      border: 1px solid var(--border);
+      color: var(--text-white);
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .download-item:hover {
+      background: rgba(217, 70, 239, 0.1);
+      border-color: rgba(217, 70, 239, 0.55);
+    }
+
+    .download-item.recommended {
+      background: rgba(217, 70, 239, 0.14);
+      border-color: rgba(217, 70, 239, 0.55);
+    }
+
+    .download-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(217, 70, 239, 0.12);
+      border: 1px solid rgba(217, 70, 239, 0.22);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .download-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .download-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .download-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .download-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .device-badge {
+      display: none;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(217, 70, 239, 0.25);
+      color: var(--text-white);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .download-item.recommended .device-badge {
+      display: inline-block;
+    }
+
+    .download-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .download-arrow {
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .download-item:hover .download-arrow {
+      color: var(--text-white);
+    }
+
+    .download-arrow svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .all-releases-link {
+      display: block;
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .all-releases-link:hover {
+      color: var(--accent);
+    }
+
     @media (max-width: 440px) {
       .card {
         padding: 28px 22px;
@@ -483,6 +617,111 @@
       <h1 id="successTitle">Account created</h1>
       <p class="subtitle" id="successBody" style="margin-bottom: 10px;"></p>
       <div id="successEmail" class="success-email"></div>
+
+      <div class="downloads">
+        <h2 class="downloads-title" id="downloadsTitle">Download Cinemuse</h2>
+        <div class="download-list">
+          <a class="download-item" data-platform="android" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-arm64-v8a-release.apk">
+            <span class="download-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="10" width="12" height="9" rx="2"></rect>
+                <path d="M8 10V8a4 4 0 0 1 8 0v2"></path>
+                <line x1="9" y1="4" x2="10.5" y2="5.5"></line>
+                <line x1="15" y1="4" x2="13.5" y2="5.5"></line>
+              </svg>
+            </span>
+            <span class="download-meta">
+              <span class="download-name-row">
+                <span class="download-name">Android</span>
+                <span class="device-badge" data-badge>This device</span>
+              </span>
+              <span class="download-sub" id="dlAndroidSub">64-bit · Phone &amp; Android TV (.apk)</span>
+            </span>
+            <span class="download-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+          </a>
+
+          <a class="download-item" data-platform="android32" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-armeabi-v7a-release.apk">
+            <span class="download-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="18" x2="12" y2="21"></line>
+              </svg>
+            </span>
+            <span class="download-meta">
+              <span class="download-name-row">
+                <span class="download-name">Android (32-bit)</span>
+                <span class="device-badge" data-badge>This device</span>
+              </span>
+              <span class="download-sub" id="dlAndroid32Sub">32-bit · Fire TV Stick &amp; older devices (.apk)</span>
+            </span>
+            <span class="download-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+          </a>
+
+          <a class="download-item" data-platform="windows" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/cinemuse-windows.zip">
+            <span class="download-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+                <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+                <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+                <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+              </svg>
+            </span>
+            <span class="download-meta">
+              <span class="download-name-row">
+                <span class="download-name">Windows</span>
+                <span class="device-badge" data-badge>This device</span>
+              </span>
+              <span class="download-sub" id="dlWindowsSub">Windows x64 (.zip)</span>
+            </span>
+            <span class="download-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+          </a>
+
+          <a class="download-item" data-platform="linux" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/cinemuse-linux-x64.tar.gz">
+            <span class="download-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <polyline points="7 9 11 12 7 15"></polyline>
+                <line x1="13" y1="15" x2="17" y2="15"></line>
+              </svg>
+            </span>
+            <span class="download-meta">
+              <span class="download-name-row">
+                <span class="download-name">Linux</span>
+                <span class="device-badge" data-badge>This device</span>
+              </span>
+              <span class="download-sub" id="dlLinuxSub">Linux x64 (.tar.gz)</span>
+            </span>
+            <span class="download-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </span>
+          </a>
+        </div>
+
+        <a class="all-releases-link" id="allReleasesLink" href="https://github.com/Cinemuse/cinemuse-app/releases/latest" target="_blank" rel="noopener noreferrer">All releases on GitHub</a>
+      </div>
     </section>
   </main>
 
@@ -524,7 +763,14 @@
         checkingStatus: "Checking availability…",
         closedTitle: "Registrations closed",
         closedSubtitle: "New sign-ups are currently disabled. Ask the owner to enable registrations, then try again.",
-        checkAgain: "Check again"
+        checkAgain: "Check again",
+        downloadsTitle: "Download Cinemuse",
+        deviceBadge: "This device",
+        dlAndroidSub: "64-bit · Phone & Android TV (.apk)",
+        dlAndroid32Sub: "32-bit · Fire TV Stick & older devices (.apk)",
+        dlWindowsSub: "Windows x64 (.zip)",
+        dlLinuxSub: "Linux x64 (.tar.gz)",
+        allReleases: "All releases on GitHub"
       },
       it: {
         pageTitle: "Cinemuse — Crea account",
@@ -559,7 +805,14 @@
         checkingStatus: "Verifica in corso…",
         closedTitle: "Registrazioni chiuse",
         closedSubtitle: "Le nuove registrazioni sono al momento disabilitate. Chiedi al proprietario di abilitarle, poi riprova.",
-        checkAgain: "Riprova"
+        checkAgain: "Riprova",
+        downloadsTitle: "Scarica Cinemuse",
+        deviceBadge: "Questo dispositivo",
+        dlAndroidSub: "64-bit · Telefono e Android TV (.apk)",
+        dlAndroid32Sub: "32-bit · Fire TV Stick e dispositivi meno recenti (.apk)",
+        dlWindowsSub: "Windows x64 (.zip)",
+        dlLinuxSub: "Linux x64 (.tar.gz)",
+        allReleases: "Tutte le versioni su GitHub"
       }
     };
 
@@ -652,6 +905,15 @@
       $("closedTitle").textContent = t("closedTitle");
       $("closedSubtitle").textContent = t("closedSubtitle");
       retryBtn.textContent = t("checkAgain");
+      $("downloadsTitle").textContent = t("downloadsTitle");
+      $("dlAndroidSub").textContent = t("dlAndroidSub");
+      $("dlAndroid32Sub").textContent = t("dlAndroid32Sub");
+      $("dlWindowsSub").textContent = t("dlWindowsSub");
+      $("dlLinuxSub").textContent = t("dlLinuxSub");
+      $("allReleasesLink").textContent = t("allReleases");
+      document.querySelectorAll("[data-badge]").forEach((el) => {
+        el.textContent = t("deviceBadge");
+      });
 
       updateEyeIcons();
       renderErrors();
@@ -865,7 +1127,23 @@
       }
     });
 
+    function highlightCurrentPlatform() {
+      const ua = (navigator.userAgent || "").toLowerCase();
+      let platform = null;
+      if (ua.includes("android")) {
+        platform = "android";
+      } else if (ua.includes("windows")) {
+        platform = "windows";
+      } else if (ua.includes("linux")) {
+        platform = "linux";
+      }
+      if (!platform) return;
+      const item = document.querySelector(`.download-item[data-platform="${platform}"]`);
+      if (item) item.classList.add("recommended");
+    }
+
     applyLanguage(initialLang);
+    highlightCurrentPlatform();
     checkRegistrationStatus();
   </script>
 </body>
