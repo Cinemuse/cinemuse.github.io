@@ -14,5 +14,5 @@ Public sign-ups stay off by default in Supabase so unwanted users cannot registe
 ## GitHub setup (one-time)
 
 1. Host this repository as public `Cinemuse/cinemuse.github.io`.
-2. In **Settings → Secrets and variables → Actions**, add the repository secret `ENV_FILE` with `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the same two lines as `cinemuse-app`).
+2. In **Settings → Secrets and variables → Actions**, add the repository secrets `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
 3. In **Settings → Pages**, set **Source** to **GitHub Actions**.

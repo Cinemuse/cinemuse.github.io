@@ -30,7 +30,8 @@ jobs:
 
       - name: Build site with Supabase config
         env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           python3 - <<'PY'
           import os
@@ -38,26 +39,16 @@ jobs:
           import shutil
           import sys
 
-          raw = os.environ.get("ENV_FILE", "")
-          if not raw.strip():
-              sys.exit("Missing ENV_FILE secret in repository Actions secrets.")
-
-          values = {}
-          for line in raw.replace("\r\n", "\n").split("\n"):
-              line = line.strip()
-              if not line or line.startswith("#") or "=" not in line:
-                  continue
-              key, val = line.split("=", 1)
-              key = key.strip()
+          def clean(val):
               val = val.strip()
               if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
                   val = val[1:-1]
-              values[key] = val
+              return val.strip()
 
-          supabase_url = values.get("SUPABASE_URL", "").strip().rstrip("/")
-          supabase_key = values.get("SUPABASE_ANON_KEY", "").strip()
+          supabase_url = clean(os.environ.get("SUPABASE_URL", "")).rstrip("/")
+          supabase_key = clean(os.environ.get("SUPABASE_ANON_KEY", ""))
           if not supabase_url or not supabase_key:
-              sys.exit("ENV_FILE must define both SUPABASE_URL and SUPABASE_ANON_KEY.")
+              sys.exit("Missing SUPABASE_URL or SUPABASE_ANON_KEY in repository Actions secrets.")
 
           site = pathlib.Path("_site")
           if site.exists():
