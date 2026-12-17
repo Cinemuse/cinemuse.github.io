@@ -358,6 +358,50 @@
       border-color: rgba(217, 70, 239, 0.5);
     }
 
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-stack .submit-btn,
+    .btn-stack .secondary-btn {
+      margin-top: 0;
+    }
+
+    .text-link-btn {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--accent);
+    }
+
+    .downloads-footer {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .downloads-footer.visible {
+      display: block;
+    }
+
+    .downloads-footer .secondary-btn {
+      margin-top: 0;
+    }
+
     .success-icon {
       width: 56px;
       height: 56px;
@@ -390,10 +434,25 @@
     }
 
     .downloads {
+      display: none;
       margin-top: 22px;
       padding-top: 20px;
       border-top: 1px solid var(--border);
       text-align: left;
+    }
+
+    .downloads.visible {
+      display: block;
+    }
+
+    .downloads.standalone {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .downloads.standalone .downloads-title {
+      display: none;
     }
 
     .downloads-title {
@@ -557,7 +616,10 @@
       </div>
       <h1 id="closedTitle">Registrations closed</h1>
       <p class="subtitle" id="closedSubtitle">New sign-ups are currently disabled. Ask the owner to enable registrations, then try again.</p>
-      <button type="button" id="retryBtn" class="secondary-btn">Check again</button>
+      <div class="btn-stack">
+        <button type="button" id="closedDownloadBtn" class="submit-btn">Download Cinemuse</button>
+        <button type="button" id="retryBtn" class="secondary-btn">Check again</button>
+      </div>
     </section>
 
     <section id="formView" style="display: none;">
@@ -606,6 +668,7 @@
           <span id="submitText">Create account</span>
         </button>
       </form>
+      <button type="button" id="formDownloadBtn" class="text-link-btn">Already have an account? Download Cinemuse</button>
     </section>
 
     <section id="successView" class="success-panel" aria-live="polite">
@@ -617,8 +680,14 @@
       <h1 id="successTitle">Account created</h1>
       <p class="subtitle" id="successBody" style="margin-bottom: 10px;"></p>
       <div id="successEmail" class="success-email"></div>
+    </section>
 
-      <div class="downloads">
+    <section id="downloadsView" class="status-panel" aria-live="polite" style="padding: 0;">
+      <h1 id="downloadsViewTitle">Download Cinemuse</h1>
+      <p class="subtitle" id="downloadsViewSubtitle" style="margin-bottom: 20px;">Choose your platform to download the latest version.</p>
+    </section>
+
+    <div class="downloads" id="downloadsBlock">
         <h2 class="downloads-title" id="downloadsTitle">Download Cinemuse</h2>
         <div class="download-list">
           <a class="download-item" data-platform="android" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-arm64-v8a-release.apk">
@@ -720,9 +789,12 @@
           </a>
         </div>
 
-        <a class="all-releases-link" id="allReleasesLink" href="https://github.com/Cinemuse/cinemuse-app/releases/latest" target="_blank" rel="noopener noreferrer">All releases on GitHub</a>
-      </div>
-    </section>
+      <a class="all-releases-link" id="allReleasesLink" href="https://github.com/Cinemuse/cinemuse-app/releases/latest" target="_blank" rel="noopener noreferrer">All releases on GitHub</a>
+    </div>
+
+    <div class="downloads-footer" id="downloadsFooter">
+      <button type="button" id="downloadsBackBtn" class="secondary-btn">Back</button>
+    </div>
   </main>
 
   <script>
@@ -770,7 +842,12 @@
         dlAndroid32Sub: "32-bit · Fire TV Stick & older devices (.apk)",
         dlWindowsSub: "Windows x64 (.zip)",
         dlLinuxSub: "Linux x64 (.tar.gz)",
-        allReleases: "All releases on GitHub"
+        allReleases: "All releases on GitHub",
+        downloadsViewTitle: "Download Cinemuse",
+        downloadsViewSubtitle: "Choose your platform to download the latest version.",
+        downloadAppBtn: "Download Cinemuse",
+        alreadyHaveAccountDownload: "Already have an account? Download Cinemuse",
+        back: "Back"
       },
       it: {
         pageTitle: "Cinemuse — Crea account",
@@ -812,7 +889,12 @@
         dlAndroid32Sub: "32-bit · Fire TV Stick e dispositivi meno recenti (.apk)",
         dlWindowsSub: "Windows x64 (.zip)",
         dlLinuxSub: "Linux x64 (.tar.gz)",
-        allReleases: "Tutte le versioni su GitHub"
+        allReleases: "Tutte le versioni su GitHub",
+        downloadsViewTitle: "Scarica Cinemuse",
+        downloadsViewSubtitle: "Scegli la tua piattaforma per scaricare l'ultima versione.",
+        downloadAppBtn: "Scarica Cinemuse",
+        alreadyHaveAccountDownload: "Hai già un account? Scarica Cinemuse",
+        back: "Indietro"
       }
     };
 
@@ -822,6 +904,7 @@
     const initialLang = (navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en";
     let currentLang = initialLang;
     let isSubmitting = false;
+    let previousView = null;
     let lastBannerKey = null;
     let lastBannerExtra = "";
     let lastSuccessKey = "successReady";
@@ -832,6 +915,12 @@
     const closedView = $("closedView");
     const formView = $("formView");
     const successView = $("successView");
+    const downloadsView = $("downloadsView");
+    const downloadsBlock = $("downloadsBlock");
+    const downloadsFooter = $("downloadsFooter");
+    const closedDownloadBtn = $("closedDownloadBtn");
+    const formDownloadBtn = $("formDownloadBtn");
+    const downloadsBackBtn = $("downloadsBackBtn");
     const retryBtn = $("retryBtn");
     const signupForm = $("signupForm");
     const formBanner = $("formBanner");
@@ -904,7 +993,12 @@
       $("checkingText").textContent = t("checkingStatus");
       $("closedTitle").textContent = t("closedTitle");
       $("closedSubtitle").textContent = t("closedSubtitle");
+      closedDownloadBtn.textContent = t("downloadAppBtn");
       retryBtn.textContent = t("checkAgain");
+      formDownloadBtn.textContent = t("alreadyHaveAccountDownload");
+      $("downloadsViewTitle").textContent = t("downloadsViewTitle");
+      $("downloadsViewSubtitle").textContent = t("downloadsViewSubtitle");
+      downloadsBackBtn.textContent = t("back");
       $("downloadsTitle").textContent = t("downloadsTitle");
       $("dlAndroidSub").textContent = t("dlAndroidSub");
       $("dlAndroid32Sub").textContent = t("dlAndroid32Sub");
@@ -987,7 +1081,13 @@
       loadingView.classList.toggle("visible", view === "loading");
       closedView.classList.toggle("visible", view === "closed");
       successView.classList.toggle("visible", view === "success");
+      downloadsView.classList.toggle("visible", view === "downloads");
       formView.style.display = view === "form" ? "block" : "none";
+
+      const showDownloads = view === "success" || view === "downloads";
+      downloadsBlock.classList.toggle("visible", showDownloads);
+      downloadsBlock.classList.toggle("standalone", view === "downloads");
+      downloadsFooter.classList.toggle("visible", view === "downloads");
     }
 
     async function checkRegistrationStatus() {
@@ -1022,6 +1122,24 @@
 
     retryBtn.addEventListener("click", () => {
       checkRegistrationStatus();
+    });
+
+    closedDownloadBtn.addEventListener("click", () => {
+      previousView = "closed";
+      showView("downloads");
+    });
+
+    formDownloadBtn.addEventListener("click", () => {
+      previousView = "form";
+      showView("downloads");
+    });
+
+    downloadsBackBtn.addEventListener("click", () => {
+      if (previousView) {
+        showView(previousView);
+      } else {
+        checkRegistrationStatus();
+      }
     });
 
     function setLoading(loading) {
@@ -1144,7 +1262,11 @@
 
     applyLanguage(initialLang);
     highlightCurrentPlatform();
-    checkRegistrationStatus();
+    if (window.location.hash.toLowerCase() === "#download") {
+      showView("downloads");
+    } else {
+      checkRegistrationStatus();
+    }
   </script>
 </body>
 </html>
