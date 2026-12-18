@@ -56,6 +56,8 @@ jobs:
           site.mkdir(parents=True)
 
           shutil.copytree("assets", site / "assets")
+          if pathlib.Path("cast").exists():
+              shutil.copytree("cast", site / "cast")
           (site / ".nojekyll").write_text("", encoding="utf-8")
 
           html = pathlib.Path("index.html").read_text(encoding="utf-8")

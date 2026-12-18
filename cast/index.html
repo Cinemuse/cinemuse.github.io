@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinemuse Cast Receiver</title>
+  <link rel="icon" type="image/png" href="../assets/logo-128.png">
+  <style>
+    @font-face {
+      font-family: "Outfit";
+      src: url("../assets/outfit.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f0518;
+    }
+
+    cast-media-player {
+      --background-color: #0f0518;
+      --progress-color: #d946ef;
+      --splash-image: url("../assets/wordmark-logo.png");
+      --splash-size: 360px auto;
+      --watermark-image: url("../assets/wordmark-logo.png");
+      --watermark-size: 120px auto;
+      --watermark-position: top right;
+      --font-family: "Outfit", system-ui, -apple-system, sans-serif;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <cast-media-player></cast-media-player>
+
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <script src="https://www.gstatic.com/cast/sdk/libs/devtools/debug_layer/caf_receiver_logger.js"></script>
+  <script>
+    (() => {
+      const CUSTOM_NS = "urn:x-cast:app.cinemuse.cast";
+      const LOG_TAG = "cinemuse.receiver";
+
+      const LANG_ALIASES = {
+        ita: "it",
+        it: "it",
+        eng: "en",
+        en: "en",
+        jpn: "ja",
+        ja: "ja",
+        fra: "fr",
+        fre: "fr",
+        fr: "fr",
+        deu: "de",
+        ger: "de",
+        de: "de",
+        spa: "es",
+        es: "es",
+        por: "pt",
+        pt: "pt",
+      };
+
+      function normalizeLang(code) {
+        if (typeof code !== "string") return "";
+        const base = code.trim().toLowerCase().split(/[-_]/)[0];
+        return LANG_ALIASES[base] || base;
+      }
+
+      const context = cast.framework.CastReceiverContext.getInstance();
+      const playerManager = context.getPlayerManager();
+      const debugLogger = cast.debug && cast.debug.CastDebugLogger
+        ? cast.debug.CastDebugLogger.getInstance()
+        : null;
+
+      if (debugLogger) {
+        debugLogger.loggerLevelByTags = {
+          [LOG_TAG]: cast.framework.LoggerLevel.DEBUG,
+        };
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("debug") === "1") {
+          debugLogger.setEnabled(true);
+        }
+      }
+
+      function logDebug(message, data) {
+        if (debugLogger) {
+          debugLogger.debug(LOG_TAG, message, data);
+        } else {
+          console.debug(`[${LOG_TAG}] ${message}`, data || "");
+        }
+      }
+
+      function activateAudioLanguage(language) {
+        const wanted = normalizeLang(language);
+        if (!wanted) return false;
+        const audioManager = playerManager.getAudioTracksManager();
+        if (!audioManager) return false;
+        const tracks = audioManager.getTracks() || [];
+        const match = tracks.find(
+          (t) => normalizeLang(t.language) === wanted,
+        );
+        if (!match) return false;
+        audioManager.setActiveById(match.trackId);
+        logDebug("Activated audio track by language", {
+          language,
+          trackId: match.trackId,
+          name: match.name,
+        });
+        return true;
+      }
+
+      let pendingAudioLang = null;
+
+      playerManager.setMessageInterceptor(
+        cast.framework.messages.MessageType.LOAD,
+        (loadRequestData) => {
+          const custom = loadRequestData && loadRequestData.customData;
+          pendingAudioLang =
+            custom && typeof custom.preferredAudioLanguage === "string"
+              ? custom.preferredAudioLanguage
+              : null;
+
+          if (custom && loadRequestData.media) {
+            if (
+              typeof custom.hlsSegmentFormat === "string" &&
+              cast.framework.messages.HlsSegmentFormat &&
+              cast.framework.messages.HlsSegmentFormat[custom.hlsSegmentFormat]
+            ) {
+              loadRequestData.media.hlsSegmentFormat =
+                cast.framework.messages.HlsSegmentFormat[
+                  custom.hlsSegmentFormat
+                ];
+            }
+            if (
+              typeof custom.hlsVideoSegmentFormat === "string" &&
+              cast.framework.messages.HlsVideoSegmentFormat &&
+              cast.framework.messages.HlsVideoSegmentFormat[
+                custom.hlsVideoSegmentFormat
+              ]
+            ) {
+              loadRequestData.media.hlsVideoSegmentFormat =
+                cast.framework.messages.HlsVideoSegmentFormat[
+                  custom.hlsVideoSegmentFormat
+                ];
+            }
+          }
+          logDebug("LOAD intercepted", {
+            contentId: loadRequestData && loadRequestData.media
+              ? loadRequestData.media.contentId
+              : null,
+            pendingAudioLang,
+          });
+          return loadRequestData;
+        },
+      );
+
+      playerManager.addEventListener(
+        cast.framework.events.EventType.PLAYER_LOAD_COMPLETE,
+        () => {
+          const audioManager = playerManager.getAudioTracksManager();
+          const textManager = playerManager.getTextTracksManager();
+          const audioTracks = audioManager ? audioManager.getTracks() : [];
+          const textTracks = textManager ? textManager.getTracks() : [];
+
+          logDebug("PLAYER_LOAD_COMPLETE", {
+            audioTracks: audioTracks.map((t) => ({
+              id: t.trackId,
+              lang: t.language,
+              name: t.name,
+            })),
+            textTracksCount: textTracks.length,
+          });
+
+          if (pendingAudioLang) {
+            const langToApply = pendingAudioLang;
+            pendingAudioLang = null;
+            activateAudioLanguage(langToApply);
+          }
+        },
+      );
+
+      playerManager.setMessageInterceptor(
+        cast.framework.messages.MessageType.EDIT_TRACKS_INFO,
+        (request) => {
+          const audioManager = playerManager.getAudioTracksManager();
+          if (
+            request &&
+            Array.isArray(request.activeTrackIds) &&
+            audioManager
+          ) {
+            const audioTracks = audioManager.getTracks() || [];
+            const audioIds = new Set(audioTracks.map((t) => t.trackId));
+            const remainingIds = [];
+            for (const id of request.activeTrackIds) {
+              if (audioIds.has(id)) {
+                audioManager.setActiveById(id);
+                logDebug("Switched audio track via EDIT_TRACKS_INFO", { id });
+              } else {
+                remainingIds.push(id);
+              }
+            }
+            request.activeTrackIds = remainingIds;
+          }
+          return request;
+        },
+      );
+
+      context.addCustomMessageListener(CUSTOM_NS, (event) => {
+        const msg = event && event.data ? event.data : {};
+        const senderId = event ? event.senderId : undefined;
+        const reply = (payload) => {
+          if (senderId) {
+            context.sendCustomMessage(CUSTOM_NS, senderId, payload);
+          }
+        };
+
+        if (msg.type === "SET_AUDIO_TRACK" && typeof msg.trackId === "number") {
+          const audioManager = playerManager.getAudioTracksManager();
+          if (audioManager) {
+            audioManager.setActiveById(msg.trackId);
+            logDebug("Switched audio track via custom message", {
+              trackId: msg.trackId,
+            });
+            reply({ type: "AUDIO_TRACK_SET", trackId: msg.trackId, ok: true });
+          } else {
+            reply({ type: "AUDIO_TRACK_SET", ok: false });
+          }
+        } else if (
+          msg.type === "SET_AUDIO_LANGUAGE" &&
+          typeof msg.language === "string"
+        ) {
+          const ok = activateAudioLanguage(msg.language);
+          reply({
+            type: "AUDIO_LANGUAGE_SET",
+            language: msg.language,
+            ok,
+          });
+        } else if (msg.type === "SET_DEBUG") {
+          const enabled = Boolean(msg.enabled);
+          if (debugLogger) {
+            debugLogger.setEnabled(enabled);
+          }
+          reply({ type: "DEBUG_SET", enabled });
+        }
+      });
+
+      const options = new cast.framework.CastReceiverOptions();
+      options.supportedCommands =
+        cast.framework.messages.Command.ALL_BASIC_MEDIA |
+        cast.framework.messages.Command.EDIT_TRACKS;
+      options.customNamespaces = {
+        [CUSTOM_NS]: cast.framework.system.MessageType.JSON,
+      };
+      context.start(options);
+    })();
+  </script>
+</body>
+</html>
