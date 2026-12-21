@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>Cinemuse Cast Receiver</title>
   <link rel="icon" type="image/png" href="../assets/logo-128.png">
   <style>
@@ -181,6 +182,23 @@
             const langToApply = pendingAudioLang;
             pendingAudioLang = null;
             activateAudioLanguage(langToApply);
+          }
+        },
+      );
+
+      playerManager.addEventListener(
+        cast.framework.events.EventType.ERROR,
+        (event) => {
+          const info = {
+            type: "PLAYER_ERROR",
+            detailedErrorCode: event ? event.detailedErrorCode : null,
+            reason: event ? event.reason : null,
+          };
+          logDebug("PLAYER_ERROR", info);
+          try {
+            context.sendCustomMessage(CUSTOM_NS, undefined, info);
+          } catch (_) {
+            // Best-effort diagnostics only.
           }
         },
       );
