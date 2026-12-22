@@ -1,9 +1,18 @@
-name: Deploy Registration Page
+name: Deploy Cinemuse Site
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      web_source:
+        description: 'Web app source (latest release or cinemuse-app main branch)'
+        required: false
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - main
 
 permissions:
   contents: read
@@ -22,13 +31,122 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout cinemuse.github.io
         uses: actions/checkout@v4
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Build site with Supabase config
+      - name: Checkout cinemuse-app main
+        if: ${{ inputs.web_source == 'main' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Cinemuse/cinemuse-app
+          ref: main
+          path: _cinemuse_app
+
+      - name: Setup Flutter
+        if: ${{ inputs.web_source == 'main' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.41.0'
+          cache: true
+
+      - name: Build Web app from main
+        if: ${{ inputs.web_source == 'main' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import sys
+
+          def clean(val):
+              val = val.strip()
+              if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+                  val = val[1:-1]
+              return val.strip()
+
+          supabase_url = clean(os.environ.get("SUPABASE_URL", "")).rstrip("/")
+          supabase_key = clean(os.environ.get("SUPABASE_ANON_KEY", ""))
+          if not supabase_url or not supabase_key:
+              sys.exit("Missing SUPABASE_URL or SUPABASE_ANON_KEY in repository Actions secrets.")
+
+          env_path = pathlib.Path("_cinemuse_app") / ".env"
+          env_path.write_text(
+              f"SUPABASE_URL={supabase_url}\nSUPABASE_ANON_KEY={supabase_key}\n",
+              encoding="utf-8",
+          )
+          PY
+          cd _cinemuse_app
+          flutter pub get --enforce-lockfile
+          flutter build web --release --base-href /
+          cd ..
+          rm -rf _web_dist
+          cp -r _cinemuse_app/build/web _web_dist
+
+      - name: Download Web app from latest release
+        if: ${{ inputs.web_source != 'main' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import shutil
+          import sys
+          import tarfile
+          import urllib.request
+
+          token = os.environ.get("GITHUB_TOKEN", "").strip()
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          req = urllib.request.Request(
+              "https://api.github.com/repos/Cinemuse/cinemuse-app/releases/latest",
+              headers=headers,
+          )
+          with urllib.request.urlopen(req) as resp:
+              release = json.loads(resp.read().decode("utf-8"))
+
+          asset = next(
+              (a for a in release.get("assets", []) if a.get("name") == "cinemuse-web.tar.gz"),
+              None,
+          )
+          if asset is None:
+              sys.exit(
+                  f"Latest release ({release.get('tag_name', 'unknown')}) has no cinemuse-web.tar.gz asset. "
+                  "Cut a new release or run this workflow manually with web_source='main'."
+              )
+
+          archive_path = pathlib.Path("cinemuse-web.tar.gz")
+          dl_req = urllib.request.Request(
+              asset["browser_download_url"],
+              headers={"Accept": "application/octet-stream"},
+          )
+          with urllib.request.urlopen(dl_req) as dl_resp, archive_path.open("wb") as out:
+              shutil.copyfileobj(dl_resp, out)
+
+          dist_dir = pathlib.Path("_web_dist")
+          if dist_dir.exists():
+              shutil.rmtree(dist_dir)
+          dist_dir.mkdir(parents=True)
+
+          with tarfile.open(archive_path, "r:gz") as tar:
+              tar.extractall(dist_dir, filter="data")
+
+          print(f"Downloaded and unpacked cinemuse-web.tar.gz from {release.get('tag_name')}.")
+          PY
+
+      - name: Assemble site
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -55,10 +173,18 @@ jobs:
               shutil.rmtree(site)
           site.mkdir(parents=True)
 
-          shutil.copytree("assets", site / "assets")
+          # Copy Cinemuse Web app to site root (includes 404.html SPA fallback).
+          shutil.copytree("_web_dist", site, dirs_exist_ok=True)
+          (site / ".nojekyll").write_text("", encoding="utf-8")
+
+          # Keep Cast Web Receiver untouched at /cast/.
           if pathlib.Path("cast").exists():
               shutil.copytree("cast", site / "cast")
-          (site / ".nojekyll").write_text("", encoding="utf-8")
+
+          # Place registration & downloads page at /signup/.
+          signup = site / "signup"
+          signup.mkdir(parents=True)
+          shutil.copytree("assets", signup / "assets")
 
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
           if "__SUPABASE_URL__" not in html or "__SUPABASE_ANON_KEY__" not in html:
@@ -66,7 +192,7 @@ jobs:
 
           html = html.replace("__SUPABASE_URL__", supabase_url)
           html = html.replace("__SUPABASE_ANON_KEY__", supabase_key)
-          (site / "index.html").write_text(html, encoding="utf-8")
+          (signup / "index.html").write_text(html, encoding="utf-8")
           print("Built _site successfully.")
           PY
 
