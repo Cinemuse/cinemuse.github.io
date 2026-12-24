@@ -451,17 +451,54 @@
       border-top: none;
     }
 
+    .downloads-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .downloads.standalone .downloads-header {
+      display: none;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .downloads.standalone.has-version .downloads-header {
+      display: flex;
+    }
+
     .downloads.standalone .downloads-title {
       display: none;
     }
 
     .downloads-title {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--text-muted);
+    }
+
+    .version-badge {
+      display: none;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(217, 70, 239, 0.14);
+      border: 1px solid rgba(217, 70, 239, 0.35);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .downloads.has-version .version-badge {
+      display: inline-flex;
+      align-items: center;
     }
 
     .download-list {
@@ -687,11 +724,14 @@
 
     <section id="downloadsView" class="status-panel" aria-live="polite" style="padding: 0;">
       <h1 id="downloadsViewTitle">Download Cinemuse</h1>
-      <p class="subtitle" id="downloadsViewSubtitle" style="margin-bottom: 20px;">Choose your platform to download the latest version.</p>
+      <p class="subtitle" id="downloadsViewSubtitle" style="margin-bottom: 16px;">Choose your platform to download the latest version.</p>
     </section>
 
     <div class="downloads" id="downloadsBlock">
-        <h2 class="downloads-title" id="downloadsTitle">Download Cinemuse</h2>
+        <div class="downloads-header">
+          <h2 class="downloads-title" id="downloadsTitle">Download Cinemuse</h2>
+          <span class="version-badge" id="versionBadge"></span>
+        </div>
         <div class="download-list">
           <a class="download-item" data-platform="android" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-arm64-v8a-release.apk">
             <span class="download-icon" aria-hidden="true">
@@ -803,6 +843,7 @@
   <script>
     const SUPABASE_URL = "__SUPABASE_URL__";
     const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
+    const BUILD_LATEST_VERSION = "__LATEST_VERSION__";
 
     const COPY = {
       en: {
@@ -840,6 +881,7 @@
         closedSubtitle: "New sign-ups are currently disabled. Ask the owner to enable registrations, then try again.",
         checkAgain: "Check again",
         downloadsTitle: "Download Cinemuse",
+        latestVersionLabel: "Latest version",
         deviceBadge: "This device",
         dlAndroidSub: "64-bit · Phone & Android TV (.apk)",
         dlAndroid32Sub: "32-bit · Fire TV Stick & older devices (.apk)",
@@ -887,6 +929,7 @@
         closedSubtitle: "Le nuove registrazioni sono al momento disabilitate. Chiedi al proprietario di abilitarle, poi riprova.",
         checkAgain: "Riprova",
         downloadsTitle: "Scarica Cinemuse",
+        latestVersionLabel: "Ultima versione",
         deviceBadge: "Questo dispositivo",
         dlAndroidSub: "64-bit · Telefono e Android TV (.apk)",
         dlAndroid32Sub: "32-bit · Fire TV Stick e dispositivi meno recenti (.apk)",
@@ -904,6 +947,12 @@
     const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
     const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
 
+    function normalizeVersion(value) {
+      if (typeof value !== "string") return "";
+      const trimmed = value.trim();
+      return trimmed && !trimmed.startsWith("__") ? trimmed : "";
+    }
+
     const initialLang = (navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en";
     let currentLang = initialLang;
     let isSubmitting = false;
@@ -911,6 +960,7 @@
     let lastBannerKey = null;
     let lastBannerExtra = "";
     let lastSuccessKey = "successReady";
+    let latestVersion = normalizeVersion(BUILD_LATEST_VERSION);
     const fieldErrorKeys = { email: null, password: null, confirm: null };
 
     const $ = (id) => document.getElementById(id);
@@ -920,6 +970,7 @@
     const successView = $("successView");
     const downloadsView = $("downloadsView");
     const downloadsBlock = $("downloadsBlock");
+    const versionBadge = $("versionBadge");
     const downloadsFooter = $("downloadsFooter");
     const closedDownloadBtn = $("closedDownloadBtn");
     const formDownloadBtn = $("formDownloadBtn");
@@ -971,6 +1022,21 @@
       }
     }
 
+    function renderVersion() {
+      if (latestVersion) {
+        const label = `${t("latestVersionLabel")}: ${latestVersion}`;
+        versionBadge.textContent = latestVersion;
+        versionBadge.title = label;
+        versionBadge.setAttribute("aria-label", label);
+        downloadsBlock.classList.add("has-version");
+      } else {
+        versionBadge.textContent = "";
+        versionBadge.removeAttribute("title");
+        versionBadge.removeAttribute("aria-label");
+        downloadsBlock.classList.remove("has-version");
+      }
+    }
+
     function applyLanguage(lang) {
       currentLang = lang === "it" ? "it" : "en";
       document.documentElement.lang = currentLang;
@@ -1014,6 +1080,7 @@
 
       updateEyeIcons();
       renderErrors();
+      renderVersion();
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
@@ -1263,8 +1330,26 @@
       if (item) item.classList.add("recommended");
     }
 
+    async function fetchLatestReleaseVersion() {
+      try {
+        const res = await fetch("https://api.github.com/repos/Cinemuse/cinemuse-app/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const tag = normalizeVersion(data?.tag_name);
+        if (tag && tag !== latestVersion) {
+          latestVersion = tag;
+          renderVersion();
+        }
+      } catch (_) {
+        // Keep the build-time version (or hide the badge) if GitHub is unreachable or rate-limited.
+      }
+    }
+
     applyLanguage(initialLang);
     highlightCurrentPlatform();
+    fetchLatestReleaseVersion();
     if (window.location.hash.toLowerCase() === "#download") {
       showView("downloads");
     } else {
