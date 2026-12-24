@@ -5,137 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cinemuse — Create Account</title>
   <link rel="icon" type="image/png" href="./assets/logo-128.png">
+  <link rel="stylesheet" href="./assets/site.css">
   <style>
-    @font-face {
-      font-family: "Outfit";
-      src: url("./assets/outfit.ttf") format("truetype");
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    :root {
-      --bg: #0f0518;
-      --surface: #1a0b2e;
-      --accent: #d946ef;
-      --accent-hover: #c026d3;
-      --border: rgba(217, 70, 239, 0.2);
-      --input-bg: rgba(15, 5, 24, 0.55);
-      --text-white: #ffffff;
-      --text-secondary: #e5e7eb;
-      --text-muted: #9ca3af;
-      --success: #22c55e;
-      --error: #ff5252;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text-white);
-      font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(217, 70, 239, 0.12), transparent 70%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-
-    .card {
-      position: relative;
-      width: 100%;
-      max-width: 420px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 0 24px rgba(217, 70, 239, 0.1);
-    }
-
-    .lang-toggle {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 3px;
-      border-radius: 8px;
-      background: rgba(15, 5, 24, 0.6);
-      border: 1px solid var(--border);
-    }
-
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .lang-btn:hover {
-      color: var(--text-white);
-    }
-
-    .lang-btn.active {
-      background: rgba(217, 70, 239, 0.25);
-      color: var(--text-white);
-    }
-
-    .brand {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-top: 24px;
-      margin-bottom: 24px;
-    }
-
-    .brand img {
-      width: 185px;
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .brand-fallback {
-      display: none;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      color: var(--text-white);
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
-      font-weight: 800;
-      text-align: center;
-      color: var(--text-white);
-      line-height: 1.2;
-    }
-
-    .subtitle {
-      margin: 0 0 28px;
-      font-size: 14px;
-      line-height: 1.5;
-      text-align: center;
-      color: var(--text-muted);
-    }
-
     .field {
       margin-bottom: 16px;
     }
@@ -246,40 +117,6 @@
       color: #ffd4d4;
     }
 
-    .submit-btn {
-      width: 100%;
-      margin-top: 8px;
-      padding: 14px 20px;
-      border: none;
-      border-radius: 8px;
-      background-color: var(--accent);
-      color: var(--text-white);
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(217, 70, 239, 0.28);
-      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .submit-btn:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-    }
-
-    .submit-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
     .spinner {
       display: none;
       width: 18px;
@@ -337,71 +174,6 @@
       width: 26px;
       height: 26px;
     }
-
-    .secondary-btn {
-      width: 100%;
-      margin-top: 4px;
-      padding: 13px 20px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
-      color: var(--text-white);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .secondary-btn:hover {
-      background: rgba(217, 70, 239, 0.1);
-      border-color: rgba(217, 70, 239, 0.5);
-    }
-
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-stack .submit-btn,
-    .btn-stack .secondary-btn {
-      margin-top: 0;
-    }
-
-    .text-link-btn {
-      display: block;
-      width: 100%;
-      margin-top: 14px;
-      padding: 6px 4px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-      transition: color 0.15s ease;
-    }
-
-    .text-link-btn:hover {
-      color: var(--accent);
-    }
-
-    .downloads-footer {
-      display: none;
-      margin-top: 16px;
-    }
-
-    .downloads-footer.visible {
-      display: block;
-    }
-
-    .downloads-footer .secondary-btn {
-      margin-top: 0;
-    }
-
     .success-icon {
       width: 56px;
       height: 56px;
@@ -433,199 +205,12 @@
       word-break: break-all;
     }
 
-    .downloads {
-      display: none;
+    .sign-in-link {
+      margin-top: 12px;
+    }
+
+    .success-sign-in {
       margin-top: 22px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      text-align: left;
-    }
-
-    .downloads.visible {
-      display: block;
-    }
-
-    .downloads.standalone {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: none;
-    }
-
-    .downloads-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .downloads.standalone .downloads-header {
-      display: none;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .downloads.standalone.has-version .downloads-header {
-      display: flex;
-    }
-
-    .downloads.standalone .downloads-title {
-      display: none;
-    }
-
-    .downloads-title {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .version-badge {
-      display: none;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(217, 70, 239, 0.14);
-      border: 1px solid rgba(217, 70, 239, 0.35);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .downloads.has-version .version-badge {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .download-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .download-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(15, 5, 24, 0.55);
-      border: 1px solid var(--border);
-      color: var(--text-white);
-      text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .download-item:hover {
-      background: rgba(217, 70, 239, 0.1);
-      border-color: rgba(217, 70, 239, 0.55);
-    }
-
-    .download-item.recommended {
-      background: rgba(217, 70, 239, 0.14);
-      border-color: rgba(217, 70, 239, 0.55);
-    }
-
-    .download-icon {
-      flex-shrink: 0;
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: rgba(217, 70, 239, 0.12);
-      border: 1px solid rgba(217, 70, 239, 0.22);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .download-icon svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .download-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .download-name-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .download-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-white);
-    }
-
-    .device-badge {
-      display: none;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(217, 70, 239, 0.25);
-      color: var(--text-white);
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .download-item.recommended .device-badge {
-      display: inline-block;
-    }
-
-    .download-sub {
-      margin-top: 2px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .download-arrow {
-      flex-shrink: 0;
-      color: var(--text-muted);
-      transition: color 0.15s ease;
-    }
-
-    .download-item:hover .download-arrow {
-      color: var(--text-white);
-    }
-
-    .download-arrow svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .all-releases-link {
-      display: block;
-      margin-top: 14px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .all-releases-link:hover {
-      color: var(--accent);
-    }
-
-    @media (max-width: 440px) {
-      .card {
-        padding: 28px 22px;
-      }
-      .brand img {
-        width: 160px;
-      }
     }
   </style>
 </head>
@@ -657,9 +242,10 @@
       <h1 id="closedTitle">Registrations closed</h1>
       <p class="subtitle" id="closedSubtitle">New sign-ups are currently disabled. Ask the owner to enable registrations, then try again.</p>
       <div class="btn-stack">
-        <button type="button" id="closedDownloadBtn" class="submit-btn">Download Cinemuse</button>
+        <a id="closedSignInLink" class="submit-btn" href="/">Sign in</a>
         <button type="button" id="retryBtn" class="secondary-btn">Check again</button>
       </div>
+      <a class="text-link" data-download-link href="/download/">Download the app</a>
     </section>
 
     <section id="formView" style="display: none;">
@@ -708,7 +294,8 @@
           <span id="submitText">Create account</span>
         </button>
       </form>
-      <button type="button" id="formDownloadBtn" class="text-link-btn">Already have an account? Download Cinemuse</button>
+      <a id="formSignInLink" class="secondary-btn sign-in-link" href="/">Already have an account? Sign in</a>
+      <a class="text-link" data-download-link href="/download/">Download the app</a>
     </section>
 
     <section id="successView" class="success-panel" aria-live="polite">
@@ -720,130 +307,15 @@
       <h1 id="successTitle">Account created</h1>
       <p class="subtitle" id="successBody" style="margin-bottom: 10px;"></p>
       <div id="successEmail" class="success-email"></div>
+      <a id="successSignInLink" class="submit-btn success-sign-in" href="/">Sign in now</a>
+      <a class="text-link" id="successDownloadLink" href="/download/">Or download the app</a>
     </section>
-
-    <section id="downloadsView" class="status-panel" aria-live="polite" style="padding: 0;">
-      <h1 id="downloadsViewTitle">Download Cinemuse</h1>
-      <p class="subtitle" id="downloadsViewSubtitle" style="margin-bottom: 16px;">Choose your platform to download the latest version.</p>
-    </section>
-
-    <div class="downloads" id="downloadsBlock">
-        <div class="downloads-header">
-          <h2 class="downloads-title" id="downloadsTitle">Download Cinemuse</h2>
-          <span class="version-badge" id="versionBadge"></span>
-        </div>
-        <div class="download-list">
-          <a class="download-item" data-platform="android" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-arm64-v8a-release.apk">
-            <span class="download-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="6" y="10" width="12" height="9" rx="2"></rect>
-                <path d="M8 10V8a4 4 0 0 1 8 0v2"></path>
-                <line x1="9" y1="4" x2="10.5" y2="5.5"></line>
-                <line x1="15" y1="4" x2="13.5" y2="5.5"></line>
-              </svg>
-            </span>
-            <span class="download-meta">
-              <span class="download-name-row">
-                <span class="download-name">Android</span>
-                <span class="device-badge" data-badge>This device</span>
-              </span>
-              <span class="download-sub" id="dlAndroidSub">64-bit · Phone &amp; Android TV (.apk)</span>
-            </span>
-            <span class="download-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </span>
-          </a>
-
-          <a class="download-item" data-platform="android32" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/app-armeabi-v7a-release.apk">
-            <span class="download-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-                <line x1="8" y1="21" x2="16" y2="21"></line>
-                <line x1="12" y1="18" x2="12" y2="21"></line>
-              </svg>
-            </span>
-            <span class="download-meta">
-              <span class="download-name-row">
-                <span class="download-name">Android (32-bit)</span>
-                <span class="device-badge" data-badge>This device</span>
-              </span>
-              <span class="download-sub" id="dlAndroid32Sub">32-bit · Fire TV Stick &amp; older devices (.apk)</span>
-            </span>
-            <span class="download-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </span>
-          </a>
-
-          <a class="download-item" data-platform="windows" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/cinemuse-windows.zip">
-            <span class="download-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="8" height="8" rx="1"></rect>
-                <rect x="13" y="3" width="8" height="8" rx="1"></rect>
-                <rect x="3" y="13" width="8" height="8" rx="1"></rect>
-                <rect x="13" y="13" width="8" height="8" rx="1"></rect>
-              </svg>
-            </span>
-            <span class="download-meta">
-              <span class="download-name-row">
-                <span class="download-name">Windows</span>
-                <span class="device-badge" data-badge>This device</span>
-              </span>
-              <span class="download-sub" id="dlWindowsSub">Windows x64 (.zip)</span>
-            </span>
-            <span class="download-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </span>
-          </a>
-
-          <a class="download-item" data-platform="linux" href="https://github.com/Cinemuse/cinemuse-app/releases/latest/download/cinemuse-linux-x64.tar.gz">
-            <span class="download-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-                <polyline points="7 9 11 12 7 15"></polyline>
-                <line x1="13" y1="15" x2="17" y2="15"></line>
-              </svg>
-            </span>
-            <span class="download-meta">
-              <span class="download-name-row">
-                <span class="download-name">Linux</span>
-                <span class="device-badge" data-badge>This device</span>
-              </span>
-              <span class="download-sub" id="dlLinuxSub">Linux x64 (.tar.gz)</span>
-            </span>
-            <span class="download-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </span>
-          </a>
-        </div>
-
-      <a class="all-releases-link" id="allReleasesLink" href="https://github.com/Cinemuse/cinemuse-app/releases/latest" target="_blank" rel="noopener noreferrer">All releases on GitHub</a>
-    </div>
-
-    <div class="downloads-footer" id="downloadsFooter">
-      <button type="button" id="downloadsBackBtn" class="secondary-btn">Back</button>
-    </div>
   </main>
 
   <script>
     const SUPABASE_URL = "__SUPABASE_URL__";
     const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
-    const BUILD_LATEST_VERSION = "__LATEST_VERSION__";
+    const LANG_KEY = "cinemuse:site-lang";
 
     const COPY = {
       en: {
@@ -874,25 +346,17 @@
         networkError: "Connection error. Check your internet connection and try again.",
         genericError: "Could not create the account. Please try again.",
         successTitle: "Account created!",
-        successReady: "Your account is ready. Open Cinemuse and sign in with your email and password.",
-        successConfirmEmail: "Check your email inbox to confirm your address, then open Cinemuse and sign in.",
+        successReady: "Your account is ready. Sign in with your email and password.",
+        successConfirmEmail: "Check your email inbox to confirm your address, then sign in.",
         checkingStatus: "Checking availability…",
         closedTitle: "Registrations closed",
         closedSubtitle: "New sign-ups are currently disabled. Ask the owner to enable registrations, then try again.",
         checkAgain: "Check again",
-        downloadsTitle: "Download Cinemuse",
-        latestVersionLabel: "Latest version",
-        deviceBadge: "This device",
-        dlAndroidSub: "64-bit · Phone & Android TV (.apk)",
-        dlAndroid32Sub: "32-bit · Fire TV Stick & older devices (.apk)",
-        dlWindowsSub: "Windows x64 (.zip)",
-        dlLinuxSub: "Linux x64 (.tar.gz)",
-        allReleases: "All releases on GitHub",
-        downloadsViewTitle: "Download Cinemuse",
-        downloadsViewSubtitle: "Choose your platform to download the latest version.",
-        downloadAppBtn: "Download Cinemuse",
-        alreadyHaveAccountDownload: "Already have an account? Download Cinemuse",
-        back: "Back"
+        signIn: "Sign in",
+        alreadyHaveAccount: "Already have an account? Sign in",
+        signInNow: "Sign in now",
+        downloadApp: "Download the app",
+        orDownloadApp: "Or download the app",
       },
       it: {
         pageTitle: "Cinemuse — Crea account",
@@ -922,45 +386,37 @@
         networkError: "Errore di connessione. Controlla la rete e riprova.",
         genericError: "Impossibile creare l'account. Riprova.",
         successTitle: "Account creato!",
-        successReady: "Il tuo account è pronto. Apri Cinemuse e accedi con la tua email e password.",
-        successConfirmEmail: "Controlla la tua casella email per confermare l'indirizzo, poi apri Cinemuse e accedi.",
+        successReady: "Il tuo account è pronto. Accedi con la tua email e password.",
+        successConfirmEmail: "Controlla la tua casella email per confermare l'indirizzo, poi accedi.",
         checkingStatus: "Verifica in corso…",
         closedTitle: "Registrazioni chiuse",
         closedSubtitle: "Le nuove registrazioni sono al momento disabilitate. Chiedi al proprietario di abilitarle, poi riprova.",
         checkAgain: "Riprova",
-        downloadsTitle: "Scarica Cinemuse",
-        latestVersionLabel: "Ultima versione",
-        deviceBadge: "Questo dispositivo",
-        dlAndroidSub: "64-bit · Telefono e Android TV (.apk)",
-        dlAndroid32Sub: "32-bit · Fire TV Stick e dispositivi meno recenti (.apk)",
-        dlWindowsSub: "Windows x64 (.zip)",
-        dlLinuxSub: "Linux x64 (.tar.gz)",
-        allReleases: "Tutte le versioni su GitHub",
-        downloadsViewTitle: "Scarica Cinemuse",
-        downloadsViewSubtitle: "Scegli la tua piattaforma per scaricare l'ultima versione.",
-        downloadAppBtn: "Scarica Cinemuse",
-        alreadyHaveAccountDownload: "Hai già un account? Scarica Cinemuse",
-        back: "Indietro"
+        signIn: "Accedi",
+        alreadyHaveAccount: "Hai già un account? Accedi",
+        signInNow: "Accedi ora",
+        downloadApp: "Scarica l'app",
+        orDownloadApp: "Oppure scarica l'app",
       }
     };
 
     const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
     const EYE_CLOSED_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
 
-    function normalizeVersion(value) {
-      if (typeof value !== "string") return "";
-      const trimmed = value.trim();
-      return trimmed && !trimmed.startsWith("__") ? trimmed : "";
+    function savedLanguage() {
+      try {
+        return localStorage.getItem(LANG_KEY);
+      } catch (_) {
+        return null; // Storage blocked: the browser's language decides.
+      }
     }
 
-    const initialLang = (navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en";
+    const initialLang = savedLanguage() || ((navigator.language || "").toLowerCase().startsWith("it") ? "it" : "en");
     let currentLang = initialLang;
     let isSubmitting = false;
-    let previousView = null;
     let lastBannerKey = null;
     let lastBannerExtra = "";
     let lastSuccessKey = "successReady";
-    let latestVersion = normalizeVersion(BUILD_LATEST_VERSION);
     const fieldErrorKeys = { email: null, password: null, confirm: null };
 
     const $ = (id) => document.getElementById(id);
@@ -968,13 +424,6 @@
     const closedView = $("closedView");
     const formView = $("formView");
     const successView = $("successView");
-    const downloadsView = $("downloadsView");
-    const downloadsBlock = $("downloadsBlock");
-    const versionBadge = $("versionBadge");
-    const downloadsFooter = $("downloadsFooter");
-    const closedDownloadBtn = $("closedDownloadBtn");
-    const formDownloadBtn = $("formDownloadBtn");
-    const downloadsBackBtn = $("downloadsBackBtn");
     const retryBtn = $("retryBtn");
     const signupForm = $("signupForm");
     const formBanner = $("formBanner");
@@ -1022,21 +471,6 @@
       }
     }
 
-    function renderVersion() {
-      if (latestVersion) {
-        const label = `${t("latestVersionLabel")}: ${latestVersion}`;
-        versionBadge.textContent = latestVersion;
-        versionBadge.title = label;
-        versionBadge.setAttribute("aria-label", label);
-        downloadsBlock.classList.add("has-version");
-      } else {
-        versionBadge.textContent = "";
-        versionBadge.removeAttribute("title");
-        versionBadge.removeAttribute("aria-label");
-        downloadsBlock.classList.remove("has-version");
-      }
-    }
-
     function applyLanguage(lang) {
       currentLang = lang === "it" ? "it" : "en";
       document.documentElement.lang = currentLang;
@@ -1062,29 +496,28 @@
       $("checkingText").textContent = t("checkingStatus");
       $("closedTitle").textContent = t("closedTitle");
       $("closedSubtitle").textContent = t("closedSubtitle");
-      closedDownloadBtn.textContent = t("downloadAppBtn");
+      $("closedSignInLink").textContent = t("signIn");
       retryBtn.textContent = t("checkAgain");
-      formDownloadBtn.textContent = t("alreadyHaveAccountDownload");
-      $("downloadsViewTitle").textContent = t("downloadsViewTitle");
-      $("downloadsViewSubtitle").textContent = t("downloadsViewSubtitle");
-      downloadsBackBtn.textContent = t("back");
-      $("downloadsTitle").textContent = t("downloadsTitle");
-      $("dlAndroidSub").textContent = t("dlAndroidSub");
-      $("dlAndroid32Sub").textContent = t("dlAndroid32Sub");
-      $("dlWindowsSub").textContent = t("dlWindowsSub");
-      $("dlLinuxSub").textContent = t("dlLinuxSub");
-      $("allReleasesLink").textContent = t("allReleases");
-      document.querySelectorAll("[data-badge]").forEach((el) => {
-        el.textContent = t("deviceBadge");
+      $("formSignInLink").textContent = t("alreadyHaveAccount");
+      $("successSignInLink").textContent = t("signInNow");
+      $("successDownloadLink").textContent = t("orDownloadApp");
+      document.querySelectorAll("[data-download-link]").forEach((el) => {
+        el.textContent = t("downloadApp");
       });
 
       updateEyeIcons();
       renderErrors();
-      renderVersion();
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      btn.addEventListener("click", () => {
+        applyLanguage(btn.dataset.lang);
+        try {
+          localStorage.setItem(LANG_KEY, currentLang);
+        } catch (_) {
+          // Storage blocked: the choice lasts until the page closes.
+        }
+      });
     });
 
     document.querySelectorAll(".eye-btn").forEach((btn) => {
@@ -1151,13 +584,7 @@
       loadingView.classList.toggle("visible", view === "loading");
       closedView.classList.toggle("visible", view === "closed");
       successView.classList.toggle("visible", view === "success");
-      downloadsView.classList.toggle("visible", view === "downloads");
       formView.style.display = view === "form" ? "block" : "none";
-
-      const showDownloads = view === "success" || view === "downloads";
-      downloadsBlock.classList.toggle("visible", showDownloads);
-      downloadsBlock.classList.toggle("standalone", view === "downloads");
-      downloadsFooter.classList.toggle("visible", view === "downloads");
     }
 
     async function checkRegistrationStatus() {
@@ -1192,24 +619,6 @@
 
     retryBtn.addEventListener("click", () => {
       checkRegistrationStatus();
-    });
-
-    closedDownloadBtn.addEventListener("click", () => {
-      previousView = "closed";
-      showView("downloads");
-    });
-
-    formDownloadBtn.addEventListener("click", () => {
-      previousView = "form";
-      showView("downloads");
-    });
-
-    downloadsBackBtn.addEventListener("click", () => {
-      if (previousView) {
-        showView(previousView);
-      } else {
-        checkRegistrationStatus();
-      }
     });
 
     function setLoading(loading) {
@@ -1315,46 +724,8 @@
       }
     });
 
-    function highlightCurrentPlatform() {
-      const ua = (navigator.userAgent || "").toLowerCase();
-      let platform = null;
-      if (ua.includes("android")) {
-        platform = "android";
-      } else if (ua.includes("windows")) {
-        platform = "windows";
-      } else if (ua.includes("linux")) {
-        platform = "linux";
-      }
-      if (!platform) return;
-      const item = document.querySelector(`.download-item[data-platform="${platform}"]`);
-      if (item) item.classList.add("recommended");
-    }
-
-    async function fetchLatestReleaseVersion() {
-      try {
-        const res = await fetch("https://api.github.com/repos/Cinemuse/cinemuse-app/releases/latest", {
-          headers: { Accept: "application/vnd.github+json" },
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        const tag = normalizeVersion(data?.tag_name);
-        if (tag && tag !== latestVersion) {
-          latestVersion = tag;
-          renderVersion();
-        }
-      } catch (_) {
-        // Keep the build-time version (or hide the badge) if GitHub is unreachable or rate-limited.
-      }
-    }
-
     applyLanguage(initialLang);
-    highlightCurrentPlatform();
-    fetchLatestReleaseVersion();
-    if (window.location.hash.toLowerCase() === "#download") {
-      showView("downloads");
-    } else {
-      checkRegistrationStatus();
-    }
+    checkRegistrationStatus();
   </script>
 </body>
 </html>

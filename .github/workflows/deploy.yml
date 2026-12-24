@@ -186,10 +186,12 @@ jobs:
           if pathlib.Path("cast").exists():
               shutil.copytree("cast", site / "cast")
 
-          # Place registration & downloads page at /signup/.
+          # The sign-up and download pages each get their own copy of assets/:
+          # the root's assets/ folder belongs to the Web app.
           signup = site / "signup"
-          signup.mkdir(parents=True)
-          shutil.copytree("assets", signup / "assets")
+          download = site / "download"
+          for folder in (signup, download):
+              shutil.copytree("assets", folder / "assets")
 
           version_file = pathlib.Path("_latest_version.txt")
           latest_version = ""
@@ -213,18 +215,21 @@ jobs:
               except Exception as exc:
                   print(f"Warning: could not fetch latest release version ({exc}).")
 
-          html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          if (
-              "__SUPABASE_URL__" not in html
-              or "__SUPABASE_ANON_KEY__" not in html
-              or "__LATEST_VERSION__" not in html
-          ):
-              sys.exit("index.html is missing expected config placeholders.")
+          def build_page(source, target, values):
+              html = pathlib.Path(source).read_text(encoding="utf-8")
+              for placeholder, value in values.items():
+                  if placeholder not in html:
+                      sys.exit(f"{source} is missing the {placeholder} placeholder.")
+                  html = html.replace(placeholder, value)
+              target.write_text(html, encoding="utf-8")
 
-          html = html.replace("__SUPABASE_URL__", supabase_url)
-          html = html.replace("__SUPABASE_ANON_KEY__", supabase_key)
-          html = html.replace("__LATEST_VERSION__", latest_version)
-          (signup / "index.html").write_text(html, encoding="utf-8")
+          build_page("index.html", signup / "index.html", {
+              "__SUPABASE_URL__": supabase_url,
+              "__SUPABASE_ANON_KEY__": supabase_key,
+          })
+          build_page("download/index.html", download / "index.html", {
+              "__LATEST_VERSION__": latest_version,
+          })
           print(f"Built _site successfully (latest_version={latest_version or 'empty'}).")
           PY
 

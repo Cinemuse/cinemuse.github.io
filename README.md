@@ -3,7 +3,8 @@
 Published on GitHub Pages at `https://cinemuse.github.io/`:
 
 - **`/`** — The Cinemuse Web app (with login built in, plus direct links such as `/explore`, `/library`, `/settings`, `/history`, `/movie/<id>`, `/tv/<id>`, and `/person/<id>`).
-- **`/signup/`** — The static account registration and app downloads page.
+- **`/signup/`** — The static account registration page (`index.html`).
+- **`/download/`** — The app downloads page for Android, Windows and Linux (`download/index.html`).
 - **`/cast/`** — The Cinemuse Cast Web Receiver.
 
 ## Turning registration on and off
