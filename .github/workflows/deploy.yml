@@ -186,6 +186,9 @@ jobs:
           if pathlib.Path("cast").exists():
               shutil.copytree("cast", site / "cast")
 
+          # The brand page comes ready built.
+          shutil.copytree("brand", site / "brand")
+
           # The sign-up, download and status pages each get their own copy of assets/:
           # the root's assets/ folder belongs to the Web app.
           signup = site / "signup"

@@ -7,6 +7,7 @@ Published on GitHub Pages at `https://cinemuse.github.io/`:
 - **`/download/`** — The app downloads page for Android, Windows and Linux (`download/index.html`).
 - **`/status/`** — What works in Cinemuse today, for signed-in users (`status/index.html`; its words are in `status/status.js`, tried with `node --test status/status.test.js`). It reads `status/status.json` from the project's private Storage bucket, which a daily check replaces every morning.
 - **`/cast/`** — The Cinemuse Cast Web Receiver.
+- **`/brand/`** — The brand page: the look of the app and the idea behind it. Kept here ready built (`brand/`).
 
 ## GitHub setup (one-time)
 
